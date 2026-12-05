@@ -10,7 +10,18 @@ import {
   frame,
   buildBouquetGeometry,
 } from '../src/geometry.js';
-import { POINT_VS, POINT_FS, LINE_VS, LINE_FS } from '../src/shaders.js';
+import {
+  POINT_VS,
+  POINT_FS,
+  LINE_VS,
+  LINE_FS,
+  TRAIL_VS,
+  TRAIL_FS,
+  QUAD_VS,
+  BRIGHT_FS,
+  BLUR_FS,
+  COMPOSITE_FS,
+} from '../src/shaders.js';
 
 test('createRng produces deterministic sequence in [0, 1)', () => {
   const rngA = createRng(20261110);
@@ -120,4 +131,18 @@ test('shaders export valid GLSL strings with required attributes and uniforms', 
   }
   assert.ok(POINT_FS.includes('gl_PointCoord'));
   assert.ok(LINE_FS.includes('gl_FragColor'));
+
+  // v2 Bloom & Touch Stardust Trail shaders
+  for (const src of [TRAIL_VS, TRAIL_FS, QUAD_VS, BRIGHT_FS, BLUR_FS, COMPOSITE_FS]) {
+    assert.equal(typeof src, 'string');
+    assert.ok(src.length > 60);
+  }
+  for (const token of ['aPos', 'aCol', 'aLife', 'aSize', 'uMVP', 'uPointScale']) {
+    assert.ok(TRAIL_VS.includes(token), `TRAIL_VS missing ${token}`);
+  }
+  assert.ok(TRAIL_FS.includes('gl_PointCoord'));
+  assert.ok(QUAD_VS.includes('vUv'));
+  assert.ok(BRIGHT_FS.includes('uTex') && BRIGHT_FS.includes('uThreshold'));
+  assert.ok(BLUR_FS.includes('uTex') && BLUR_FS.includes('uDir'));
+  assert.ok(COMPOSITE_FS.includes('uScene') && COMPOSITE_FS.includes('uBloom') && COMPOSITE_FS.includes('uStrength'));
 });

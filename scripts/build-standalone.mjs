@@ -14,6 +14,7 @@ function stripModuleSyntax(src) {
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const geometryJs = stripModuleSyntax(fs.readFileSync(path.join(root, 'src', 'geometry.js'), 'utf8'));
 const shadersJs = stripModuleSyntax(fs.readFileSync(path.join(root, 'src', 'shaders.js'), 'utf8'));
+const audioJs = stripModuleSyntax(fs.readFileSync(path.join(root, 'src', 'audio.js'), 'utf8'));
 const rendererJs = stripModuleSyntax(fs.readFileSync(path.join(root, 'src', 'renderer.js'), 'utf8'));
 const mainJs = stripModuleSyntax(fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8'));
 
@@ -22,6 +23,7 @@ const bundledScript = `<script>
 'use strict';
 ${geometryJs}
 ${shadersJs}
+${audioJs}
 ${rendererJs}
 ${mainJs}
 })();

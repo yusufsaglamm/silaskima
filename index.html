@@ -70,12 +70,167 @@
         cursor: grabbing;
       }
 
+      /* ─── Intro Surprise Curtain ─── */
+      .intro-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        border: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 50% 48%, rgba(28, 4, 18, 0.22), rgba(0, 0, 0, 0.56) 72%);
+        color: #f7e8f0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition:
+          opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .intro-overlay.is-dismissed {
+        opacity: 0;
+        transform: scale(1.04);
+        pointer-events: none;
+      }
+
+      .intro-emblem {
+        position: relative;
+        width: 68px;
+        height: 68px;
+        margin-bottom: 1.35rem;
+        display: grid;
+        place-items: center;
+      }
+
+      .intro-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 1px solid rgba(242, 214, 255, 0.32);
+        box-shadow: 0 0 28px rgba(255, 61, 154, 0.28);
+        animation: halo-pulse 3.2s ease-in-out infinite;
+      }
+
+      .intro-star {
+        width: 28px;
+        height: 28px;
+        filter: drop-shadow(0 0 12px rgba(255, 86, 168, 0.75));
+        animation: star-breathe 3.2s ease-in-out infinite;
+      }
+
+      @keyframes halo-pulse {
+        0%,
+        100% {
+          transform: scale(0.95);
+          opacity: 0.48;
+        }
+        50% {
+          transform: scale(1.08);
+          opacity: 0.92;
+        }
+      }
+
+      @keyframes star-breathe {
+        0%,
+        100% {
+          transform: scale(0.94) rotate(-2deg);
+        }
+        50% {
+          transform: scale(1.06) rotate(2deg);
+        }
+      }
+
+      .intro-title {
+        margin: 0;
+        font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: clamp(2rem, 6.5vw, 2.9rem);
+        letter-spacing: 0.04em;
+        color: #f7e8f0;
+        text-shadow:
+          0 0 24px rgba(255, 61, 154, 0.34),
+          0 2px 12px rgba(0, 0, 0, 0.9);
+      }
+
+      .intro-prompt {
+        margin: 0.75rem 0 0;
+        font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+        font-weight: 300;
+        font-size: 0.72rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: rgba(242, 214, 255, 0.68);
+      }
+
+      /* ─── Discreet Audio Toggle ─── */
+      .audio-toggle {
+        position: fixed;
+        top: max(1rem, calc(env(safe-area-inset-top, 0px) + 0.75rem));
+        right: 1rem;
+        z-index: 20;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border-radius: 50%;
+        border: 1px solid rgba(242, 214, 255, 0.16);
+        background: rgba(8, 2, 8, 0.42);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #f7e8f0;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        -webkit-tap-highlight-color: transparent;
+        transition:
+          opacity 0.8s ease,
+          border-color 0.25s ease,
+          transform 0.2s ease;
+      }
+
+      .audio-toggle.is-visible {
+        opacity: 0.56;
+        pointer-events: auto;
+      }
+
+      .audio-toggle.is-visible:hover,
+      .audio-toggle.is-visible:focus-visible {
+        opacity: 0.96;
+        border-color: rgba(255, 118, 184, 0.48);
+        outline: none;
+      }
+
+      .audio-toggle:active {
+        transform: scale(0.94);
+      }
+
+      .audio-toggle svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .audio-toggle[aria-pressed='true'] .icon-sound-on {
+        display: none;
+      }
+
+      .audio-toggle[aria-pressed='false'] .icon-sound-off {
+        display: none;
+      }
+
+      /* ─── Dedication Bottom Overlay ─── */
       .dedication {
         position: fixed;
         left: 0;
         right: 0;
-        bottom: max(1.6rem, calc(env(safe-area-inset-bottom, 0px) + 1.25rem));
-        z-index: 10;
+        bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1.15rem));
+        z-index: 15;
         pointer-events: none;
         display: flex;
         flex-direction: column;
@@ -97,13 +252,33 @@
       .dedication-rule {
         width: 34px;
         height: 1px;
-        margin-bottom: 0.65rem;
+        margin-bottom: 0.6rem;
         background: linear-gradient(
           90deg,
           rgba(242, 214, 255, 0),
           rgba(255, 118, 184, 0.68),
           rgba(242, 214, 255, 0)
         );
+      }
+
+      .dedication-btn {
+        pointer-events: auto;
+        background: none;
+        border: 0;
+        padding: 0.15rem 0.45rem;
+        margin: 0;
+        cursor: pointer;
+        color: inherit;
+        border-radius: 6px;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.3s ease, filter 0.3s ease;
+      }
+
+      .dedication-btn:hover,
+      .dedication-btn:focus-visible {
+        transform: translateY(-1px);
+        filter: drop-shadow(0 0 14px rgba(255, 118, 184, 0.45));
+        outline: none;
       }
 
       .dedication-text {
@@ -116,8 +291,8 @@
         letter-spacing: 0.035em;
         color: #f7e8f0;
         text-shadow:
-          0 0 26px rgba(255, 61, 154, 0.32),
-          0 0 10px rgba(242, 214, 255, 0.22),
+          0 0 26px rgba(255, 61, 154, 0.34),
+          0 0 10px rgba(242, 214, 255, 0.24),
           0 2px 14px rgba(0, 0, 0, 0.95);
       }
 
@@ -125,8 +300,8 @@
         margin: 0.45rem 0 0;
         font-family: 'Outfit', system-ui, -apple-system, sans-serif;
         font-weight: 300;
-        font-size: 0.68rem;
-        letter-spacing: 0.24em;
+        font-size: 0.66rem;
+        letter-spacing: 0.22em;
         text-transform: uppercase;
         color: rgba(242, 214, 255, 0.46);
         transition: opacity 0.9s ease;
@@ -136,10 +311,117 @@
         opacity: 0;
       }
 
+      /* ─── Personal Note Modal Sheet ─── */
+      .note-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background: rgba(0, 0, 0, 0.56);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        opacity: 0;
+        transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .note-modal[hidden] {
+        display: none;
+      }
+
+      .note-modal.is-open {
+        opacity: 1;
+      }
+
+      .note-card {
+        position: relative;
+        width: 100%;
+        max-width: 23.5rem;
+        padding: 2.35rem 1.85rem 2rem;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 168, 212, 0.22);
+        background: radial-gradient(
+            circle at 50% 0%,
+            rgba(255, 61, 154, 0.12),
+            rgba(8, 2, 8, 0.86) 65%
+          ),
+          rgba(6, 2, 6, 0.84);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.85),
+          0 0 42px rgba(255, 61, 154, 0.12);
+        text-align: left;
+        transform: translateY(10px) scale(0.97);
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .note-modal.is-open .note-card {
+        transform: translateY(0) scale(1);
+      }
+
+      .note-close {
+        position: absolute;
+        top: 0.85rem;
+        right: 0.85rem;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid rgba(242, 214, 255, 0.14);
+        background: transparent;
+        color: rgba(247, 232, 240, 0.72);
+        display: grid;
+        place-items: center;
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .note-close:hover,
+      .note-close:focus-visible {
+        color: #f7e8f0;
+        border-color: rgba(255, 118, 184, 0.45);
+        outline: none;
+      }
+
+      .note-heading {
+        margin: 0 0 1rem;
+        font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+        font-style: italic;
+        font-weight: 500;
+        font-size: 1.65rem;
+        color: #f7e8f0;
+        letter-spacing: 0.02em;
+      }
+
+      .note-body {
+        margin: 0;
+        font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: 1.22rem;
+        line-height: 1.68;
+        color: rgba(247, 232, 240, 0.9);
+      }
+
+      .note-signature {
+        margin: 1.35rem 0 0;
+        text-align: right;
+        font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: 1.15rem;
+        color: rgba(255, 168, 212, 0.88);
+      }
+
       .webgl-fallback {
         position: fixed;
         inset: 0;
-        z-index: 20;
+        z-index: 50;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -162,8 +444,15 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
+        .intro-overlay,
+        .intro-ring,
+        .intro-star,
         .dedication,
-        .touch-hint {
+        .touch-hint,
+        .audio-toggle,
+        .note-modal,
+        .note-card {
+          animation: none;
           transition: none;
         }
       }
@@ -172,11 +461,76 @@
   <body>
     <canvas id="gl" aria-label="3D Zambak Buketi"></canvas>
 
+    <!-- Interactive Surprise Opening Curtain -->
+    <button type="button" class="intro-overlay" id="intro-overlay" aria-label="Çiçek buketini aç">
+      <span class="intro-emblem" aria-hidden="true">
+        <span class="intro-ring"></span>
+        <svg class="intro-star" viewBox="0 0 64 64" fill="none">
+          <path
+            d="M32 6c4.2 12.2 13.8 21.8 26 26-12.2 4.2-21.8 13.8-26 26-4.2-12.2-13.8-21.8-26-26 12.2-4.2 21.8-13.8 26-26Z"
+            fill="url(#petalGrad)"
+          />
+          <defs>
+            <linearGradient id="petalGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f7e8f0" />
+              <stop offset="0.55" stop-color="#ff4d9e" />
+              <stop offset="1" stop-color="#f2d6ff" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <span class="intro-title">Sılaşkıma...</span>
+      <span class="intro-prompt">açmak için dokun</span>
+    </button>
+
+    <!-- Discreet Top-Right Audio Toggle -->
+    <button
+      type="button"
+      class="audio-toggle"
+      id="audio-toggle"
+      aria-label="Müziği kapat"
+      aria-pressed="false"
+    >
+      <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+        <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+      </svg>
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <line x1="22" y1="9" x2="16" y2="15" />
+        <line x1="16" y1="9" x2="22" y2="15" />
+      </svg>
+    </button>
+
+    <!-- Dedication Bottom Overlay -->
     <header class="dedication" id="dedication">
       <span class="dedication-rule" aria-hidden="true"></span>
-      <h1 class="dedication-text">Sevgilerimle Sılaşkıma</h1>
+      <button type="button" class="dedication-btn" id="open-note-btn" aria-label="Kişisel notu aç">
+        <h1 class="dedication-text">Sevgilerimle Sılaşkıma</h1>
+      </button>
       <p class="touch-hint" id="touch-hint">dokun ve çevir</p>
     </header>
+
+    <!-- Intimate Personal Note Sheet -->
+    <div
+      class="note-modal"
+      id="note-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="note-heading"
+      hidden
+    >
+      <div class="note-card" id="note-card">
+        <button type="button" class="note-close" id="note-close" aria-label="Notu kapat">&times;</button>
+        <h2 class="note-heading" id="note-heading">Sılaşkıma,</h2>
+        <p class="note-body">
+          Solmayan bir buket bırakmak istedim sana — her açtığında seni ne kadar çok sevdiğimi ve
+          hayatıma kattığın o güzel ışığı hatırlaman için.
+        </p>
+        <p class="note-signature">— Sevgilerimle</p>
+      </div>
+    </div>
 
     <div class="webgl-fallback" id="webgl-fallback" hidden>
       <p>

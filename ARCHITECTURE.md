@@ -1,51 +1,46 @@
-# Architecture — 3D WebGL Stargazer Lily Bouquet (`silaskima`)
+# Architecture — 3D WebGL Stargazer Lily Bouquet (`silaskima` v2)
 
 ## 1. Overview
-A zero-dependency, static client-side WebGL 1.0 generative botanical experience rendering a 3D Stargazer Lily bouquet (`GL_POINTS` + `GL_LINES`) with mobile touch controls, desktop mouse orbit, bloom-in convergence animation, and an editorial dedication overlay (`Sevgilerimle Sılaşkıma`).
+A zero-dependency, static client-side WebGL 1.0 generative botanical experience rendering a 3D Stargazer Lily bouquet (`GL_POINTS` + `GL_LINES`) with multi-pass Bloom post-processing, 3D touch stardust trails, a "Tap to Bloom" intro curtain, generative Web Audio felt-piano accompaniment, passive gyroscope parallax, and an editorial dedication note modal (`Sevgilerimle Sılaşkıma`).
 
 ## 2. Folder Structure
 ```text
 lily-3d/
-├── ARCHITECTURE.md            # System architecture, validation, security & lifecycle rules
-├── DESIGN.md                  # Visual tokens, typography, color palette, motion choreography
-├── index.html                 # Web entry point (OG tags, responsive layout, ES module mount)
+├── ARCHITECTURE.md            # Rendering pipeline, Bloom FBOs, audio lifecycle, bounds & security
+├── DESIGN.md                  # Visual tokens, bloom behavior, intro curtain, note sheet & motion
+├── index.html                 # Web entry point (intro curtain, audio toggle, note modal, OG tags)
 ├── lily.html                  # Generated single-file offline standalone bundle
 ├── public/
 │   └── images/
 │       └── og-preview.png     # 1200x630 live-rendered Open Graph preview for WhatsApp/social sharing
 ├── src/
 │   ├── geometry.js            # Deterministic LCG PRNG, vector math, procedural 3D bouquet buffers
-│   ├── shaders.js             # GLSL vertex/fragment shaders for points and luminous lines
-│   ├── renderer.js            # Two-pass WebGL 1.0 engine, camera orbit/pinch, context lifecycle
-│   └── main.js                # Entry wiring, reduced-motion detection, dedication & hint UX
+│   ├── shaders.js             # GLSL shaders: points, lines, touch trail, bright-extract, Gaussian blur, composite
+│   ├── audio.js               # Zero-dependency Web Audio felt-piano arpeggio synthesizer + echo pad
+│   ├── renderer.js            # Multi-pass WebGL 1.0 engine, Bloom FBOs, touch stardust ring buffer, camera & gyro
+│   └── main.js                # State machine (intro -> blooming -> open), audio & note modal wiring
 ├── tests/
-│   └── geometry.test.mjs      # Node.js built-in test suite (determinism, bounds, NaN checks, shaders)
+│   ├── geometry.test.mjs      # Geometry determinism, caps, finite float checks, shader contract checks
+│   └── audio.test.mjs         # Piano frequencies, chord progression bounds, non-browser safety & mute lifecycle
 └── scripts/
-    ├── build-standalone.mjs   # Bundles modular src/ + index.html into standalone lily.html
-    └── verify-visual.py       # Local HTTP server + Playwright WebGL verification & OG screenshot
+    ├── build-standalone.mjs   # Bundles geometry, shaders, audio, renderer, main & index.html into lily.html
+    └── verify-visual.py       # Local HTTP server + Playwright full-journey verification & OG capture
 ```
 
-## 3. Rendering Pipeline (Two-Pass WebGL 1.0)
-- **Single GPU Upload (`STATIC_DRAW`)**: Geometry buffers are generated once deterministically and uploaded into two interleaved VBOs:
-  - `points` (`Float32Array`, stride 9 floats = 36 bytes/vertex): `[x, y, z, r, g, b, size, seed, flag]`
-  - `segments` (`Float32Array`, stride 8 floats = 32 bytes/vertex): `[x, y, z, r, g, b, seed, flag]`
-- **Pass 1 (`gl.POINTS`)**: `DEPTH_TEST` enabled, `depthMask(true)`, standard alpha blending (`SRC_ALPHA, ONE_MINUS_SRC_ALPHA`). Front petals naturally occlude rear petals and dark papillae spots stay velvety without additive blow-out.
-- **Pass 2 (`gl.LINES`)**: `DEPTH_TEST` enabled, `depthMask(false)`, additive blending (`SRC_ALPHA, ONE`). Edge whiskers (`flag = 1`), background horizontal spectral threads (`flag = 2`), and petal veins (`flag = 3`) glow with electric lavender-white luminescence while respecting depth occlusion.
+## 3. Multi-Pass WebGL 1.0 Bloom Pipeline
+1. **Scene FBO (`sceneFbo`)**: Full viewport resolution (`width × height`) `gl.RGBA / gl.UNSIGNED_BYTE` color attachment (`CLAMP_TO_EDGE`, `LINEAR`) paired with a `gl.DEPTH_COMPONENT16` renderbuffer.
+   - **Pass 1 (`GL_POINTS`)**: `DEPTH_TEST` ON, `depthMask(true)`, normal alpha blending (`SRC_ALPHA, ONE_MINUS_SRC_ALPHA`) for crisp occlusion and deep crimson/black papillae richness.
+   - **Pass 2 (`GL_LINES`)**: `DEPTH_TEST` ON, `depthMask(false)`, additive blending (`SRC_ALPHA, ONE`) for edge whiskers, veins, and subtle background spectral threads.
+   - **Pass 3 (Touch Stardust Trail `GL_POINTS`)**: `DEPTH_TEST` ON, `depthMask(false)`, additive blending over a fixed 160-vertex ring buffer (`MAX_TRAIL_POINTS = 160`).
+2. **Bright-Extract (`bloomFboA`)**: Half-resolution (`halfW × halfH`) pass extracting high-luminance and saturated magenta/lavender/amber highlights above `uThreshold` while keeping deep crimson and `#000000` shadows clean.
+3. **Separable Gaussian Blur (`bloomFboB` <-> `bloomFboA`)**: 2 horizontal + vertical 9-tap separable Gaussian passes (`uDir`) creating a silky, wide halo without washing out detail.
+4. **Screen Composite (`null` FBO)**: Combines `uScene + uBloom * uStrength` with a gentle soft-knee highlight curve so AMOLED blacks remain `#000000`.
+5. **Graceful Direct-Screen Fallback**: Every FBO checks `gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE`. If unsupported, FBOs are freed and rendering automatically falls back to direct default-framebuffer drawing.
 
-## 4. Input Validation, Resource Bounds & Responsive Framing
-- **Strict Vertex Caps**: `MAX_POINTS = 150000` and `MAX_SEGMENT_VERTS = 80000` enforced inside `geometry.js` to prevent OOM on low-memory mobile GPUs.
-- **Input Clamping**:
-  - `quality` option validated against `'desktop' | 'mobile'`; unknown values fall back safely to `'mobile'` or clamped density multiplier `[0.25, 1.25]`.
-  - Camera pitch clamped to `[-1.05, 1.05]` rad, zoom clamped to `[0.55, 2.1]`, pointer deltas sanitized with `Number.isFinite` and capped per frame.
-  - `window.devicePixelRatio` capped at `2.0` (`Math.min(window.devicePixelRatio || 1, 2)`).
-- **Zero Non-Finite Floats**: Every vertex position, color, and size is validated/computed from finite math; unit tests verify zero `NaN` or `Infinity` across every float.
-- **Database / Query Policy**: Pure static frontend with zero backend database, zero SQL/NoSQL queries, and zero user-supplied persistence.
+## 4. Generative Web Audio (`src/audio.js`)
+- **Zero External Audio Files**: Synthesizes a tender felt-piano arpeggio (`Fmaj9 -> Dm9 -> Bbmaj7 -> Cadd9`) using detuned sine oscillators, soft harmonic partials, a `1550 Hz` warm low-pass filter, exponential envelopes, and a gentle feedback stereo echo + whisper pad.
+- **Autoplay Compliance & Resource Bounds**: `AudioContext` is created/resumed strictly inside a direct user gesture (`intro-overlay` tap or `audio-toggle` click). Uses a single `setInterval` scheduler, clamps master volume to `[0, 0.25]`, ramps gain smoothly on mute/unmute (no clicks), pauses on `visibilitychange` when hidden, and closes completely on `pagehide` / `destroy()`.
 
-## 5. Security & `.env` Policy
-- **No Secrets / No `.env`**: Zero API keys, tokens, or credentials exist in the client bundle or repository.
-- **External Resources**: Only Google Fonts stylesheet (`fonts.googleapis.com` / `fonts.gstatic.com`) with `crossorigin` and system serif/sans fallbacks so offline or restricted networks remain fully functional.
-- **Safe DOM Updates**: No `innerHTML` with dynamic data; static semantic HTML + CSS class toggles only.
-
-## 6. Lifecycle, Error Handling & Clean Teardown
-- **No Silent Catches**: All WebGL initialization, shader compilation, program linking, and canvas operations log structured diagnostics (`console.error` / explicit thrown errors) and surface a graceful Turkish fallback UI when WebGL is unavailable.
-- **Context & Event Teardown**: `renderer.js` listens for `webglcontextlost` (`e.preventDefault()`, pauses animation loop) and `webglcontextrestored` (recompiles shaders and re-uploads buffers). `destroy()` cancels `requestAnimationFrame`, removes all window/canvas listeners, and deletes GL buffers and programs; wired to `pagehide`.
+## 5. Interactive State Machine & Hard Bounds
+- **States**: `intro` (alive swirling stardust constellation at `progress = 0.06`) -> `blooming` (`startBloom()` converges particles `0.06 -> 1.0` over `3.2s` + finishing shimmer pulse) -> `open` (full 3D drag/pinch/gyro/double-tap + dedication + note modal toggle).
+- **Resource & Input Bounds**: `MAX_POINTS = 150000`, `MAX_SEGMENT_VERTS = 80000`, `MAX_TRAIL_POINTS = 160`, `DPR <= 2`, pitch clamped `[-0.95, 0.95]`, zoom clamped `[0.55, 2.05]`, gyro offset clamped `[-0.11, 0.11]` rad, old FBOs deleted on resize/context loss/destroy, zero silent `catch {}`.
