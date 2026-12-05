@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>Sevgilerimle Sılaşkıma</title>
+    <meta name="description" content="Senin için açan 3D zambak buketi." />
+
+    <!-- Open Graph / WhatsApp Link Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://yusufsaglamm.github.io/silaskima/" />
+    <meta property="og:title" content="Sevgilerimle Sılaşkıma" />
+    <meta property="og:description" content="Senin için açan 3D zambak buketi" />
+    <meta property="og:image" content="https://yusufsaglamm.github.io/silaskima/public/images/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sevgilerimle Sılaşkıma" />
+    <meta name="twitter:description" content="Senin için açan 3D zambak buketi" />
+    <meta name="twitter:image" content="https://yusufsaglamm.github.io/silaskima/public/images/og-preview.png" />
+
+    <!-- Inline SVG favicon (zero external 404) -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000'/%3E%3Cpath d='M32 10c4 10 12 16 20 18-8 2-14 8-20 26-6-18-12-24-20-26 8-2 16-8 20-18z' fill='%23ff2d78' opacity='0.92'/%3E%3Ccircle cx='32' cy='31' r='4' fill='%23f7e8f0'/%3E%3C/svg%3E"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400;1,500&family=Outfit:wght@300;400&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000000;
+        color: #f7e8f0;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #gl {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        cursor: grab;
+      }
+
+      #gl:active {
+        cursor: grabbing;
+      }
+
+      .dedication {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: max(1.6rem, calc(env(safe-area-inset-bottom, 0px) + 1.25rem));
+        z-index: 10;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 0 1.25rem;
+        opacity: 0;
+        transform: translateY(12px);
+        transition:
+          opacity 1.5s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .dedication.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .dedication-rule {
+        width: 34px;
+        height: 1px;
+        margin-bottom: 0.65rem;
+        background: linear-gradient(
+          90deg,
+          rgba(242, 214, 255, 0),
+          rgba(255, 118, 184, 0.68),
+          rgba(242, 214, 255, 0)
+        );
+      }
+
+      .dedication-text {
+        margin: 0;
+        font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: clamp(1.75rem, 5.4vw, 2.75rem);
+        line-height: 1.18;
+        letter-spacing: 0.035em;
+        color: #f7e8f0;
+        text-shadow:
+          0 0 26px rgba(255, 61, 154, 0.32),
+          0 0 10px rgba(242, 214, 255, 0.22),
+          0 2px 14px rgba(0, 0, 0, 0.95);
+      }
+
+      .touch-hint {
+        margin: 0.45rem 0 0;
+        font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+        font-weight: 300;
+        font-size: 0.68rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: rgba(242, 214, 255, 0.46);
+        transition: opacity 0.9s ease;
+      }
+
+      .touch-hint.is-hidden {
+        opacity: 0;
+      }
+
+      .webgl-fallback {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        text-align: center;
+        background: radial-gradient(circle at 50% 42%, rgba(160, 14, 52, 0.22), #000000 70%);
+        font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      }
+
+      .webgl-fallback[hidden] {
+        display: none;
+      }
+
+      .webgl-fallback p {
+        max-width: 24rem;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: rgba(247, 232, 240, 0.78);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dedication,
+        .touch-hint {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl" aria-label="3D Zambak Buketi"></canvas>
+
+    <header class="dedication" id="dedication">
+      <span class="dedication-rule" aria-hidden="true"></span>
+      <h1 class="dedication-text">Sevgilerimle Sılaşkıma</h1>
+      <p class="touch-hint" id="touch-hint">dokun ve çevir</p>
+    </header>
+
+    <div class="webgl-fallback" id="webgl-fallback" hidden>
+      <p>
+        Bu tarayıcıda 3D WebGL görünümü açılamadı. Güncel bir mobil veya masaüstü tarayıcıyla
+        yeniden açmayı deneyebilirsin.
+      </p>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
